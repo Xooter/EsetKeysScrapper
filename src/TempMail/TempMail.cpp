@@ -21,8 +21,16 @@ bool TempMail::getMessages() {
 
   this->code = curl_easy_perform(this->curl);
 
-  if (this->code == CURLE_OK) {
-    json jsonResponse = json::parse(this->response);
+  long httpCode = 0;
+  curl_easy_getinfo(this->curl, CURLINFO_RESPONSE_CODE, &httpCode);
+
+  if (this->code == CURLE_OK && httpCode == 200) {
+    json jsonResponse = json::parse(this->response, nullptr, false);
+    if (!jsonResponse.is_array()) {
+      return false;
+    }
+
+    this->messages.clear();
     for (auto &message : jsonResponse) {
 
       string id = message["id"];
@@ -48,8 +56,14 @@ Message TempMail::readMessage(string id) {
 
   this->code = curl_easy_perform(this->curl);
 
-  if (this->code == CURLE_OK) {
-    json jsonResponse = json::parse(this->response);
+  long httpCode = 0;
+  curl_easy_getinfo(this->curl, CURLINFO_RESPONSE_CODE, &httpCode);
+
+  if (this->code == CURLE_OK && httpCode == 200) {
+    json jsonResponse = json::parse(this->response, nullptr, false);
+    if (jsonResponse.is_discarded() || !jsonResponse.contains("text")) {
+      return {};
+    }
     for (auto &mensaje : messages) {
       if (mensaje.id == id) {
         mensaje.read = true;

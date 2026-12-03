@@ -87,6 +87,9 @@ void LicenseManager::waitForAccountActivation(unique_ptr<TempMail> &tempMail,
         break;
       }
     }
+    if (!activated) {
+      this_thread::sleep_for(chrono::seconds(2));
+    }
   } while (!activated);
 }
 
